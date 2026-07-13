@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wheel of Fate</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="spins-counter">Spins: <span id="spins-count">1</span></div>
+    <div class="free-spin-timer">Next free spin: <span id="timer">00:00:00</span></div>
+    
+    <h1>WHEEL OF FATE <span class="star-icon">✧</span></h1>
+    
+    <div class="wheel-container">
+        <div class="pointer"></div>
+        <div class="wheel" id="wheel">
+            <div class="wheel-slice">
+                <div class="slice-contents">
+                    <div class="slice-text">EXPECT A BREAKTHROUGH</div>
+                </div>
+            </div>
+            <div class="wheel-slice">
+                <div class="slice-contents">
+                    <div class="slice-text">HEART'S DESIRE</div>
+                </div>
+            </div>
+            <div class="wheel-slice">
+                <div class="slice-contents">
+                    <div class="slice-text">CLEARED KARMA</div>
+                </div>
+            </div>
+            <div class="wheel-slice">
+                <div class="slice-contents">
+                    <div class="slice-text">NEW BEGINNINGS</div>
+                </div>
+            </div>
+            <div class="wheel-slice">
+                <div class="slice-contents">
+                    <div class="slice-text">NEW BEGINNINGS</div>
+                </div>
+            </div>
+            <div class="wheel-slice">
+                <div class="slice-contents">
+                    <div class="slice-text">DIVINE OPPORTUNITY</div>
+                </div>
+            </div>
+            <div class="wheel-slice">
+                <div class="slice-contents">
+                    <div class="slice-text">GO FOR IT</div>
+                </div>
+            </div>
+            <div class="wheel-slice">
+                <div class="slice-contents">
+                    <div class="slice-text">DIVINE OPPORTUNITY</div>
+                </div>
+            </div>
+        </div>
+        <div class="wheel-center"></div>
+        <div class="wheel-border"></div>
+        <div class="stars-ring" id="stars-ring"></div>
+    </div>
+    
+    <div class="spin-prompt">Light the candle to spin...</div>
+    
+    <div class="candle-container" id="candle-container">
+        <div class="candle">
+            <div class="wick"></div>
+            <div class="flame"></div>
+        </div>
+        <div class="hands-container">
+            <div class="hand-left">
+                <div class="finger"></div>
+                <div class="finger"></div>
+                <div class="finger"></div>
+                <div class="finger"></div>
+            </div>
+            <div class="hand-right">
+                <div class="finger"></div>
+                <div class="finger"></div>
+                <div class="finger"></div>
+                <div class="finger"></div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="result-container" id="result-container">
+        <div class="result-header" id="result-header"></div>
+        <div class="result-content" id="result-content"></div>
+    </div>
+    
+    <button class="get-more-spins" id="get-more-spins">Get 3 More Spins ($0.99)</button>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Create celestial objects around the wheel
+            const starsRing = document.getElementById('stars-ring');
+            
+            // Create stars and moons
+            for (let i = 0; i < 16; i++) {
+                const angle = (i * 22.5) * (Math.PI / 180);
+                const radius = starsRing.offsetWidth / 2;
+                
+                if (i % 2 === 0) {
+                    // Add a star
+                    const star = document.createElement('div');
+                    star.className = 'star';
+                    const posX = radius + radius * Math.cos(angle);
+                    const posY = radius + radius * Math.sin(angle);
+                    star.style.left = (posX - 5) + 'px';
+                    star.style.top = (posY - 5) + 'px';
+                    starsRing.appendChild(star);
+                } else {
+                    // Add a moon
+                    const moon = document.createElement('div');
+                    moon.className = 'moon';
+                    const posX = radius + radius * Math.cos(angle);
+                    const posY = radius + radius * Math.sin(angle);
+                    moon.style.left = (posX - 7.5) + 'px';
+                    moon.style.top = (posY - 7.5) + 'px';
+                    moon.style.transform = `rotate(${i * 45}deg)`;
+                    starsRing.appendChild(moon);
+                }
+            }
+        
+            const wheel = document.getElementById('wheel');
+            const candleContainer = document.getElementById('candle-container');
+            const resultContainer = document.getElementById('result-container');
+            const resultHeader = document.getElementById('result-header');
+            const resultContent = document.getElementById('result-content');
+            const spinsCountElement = document.getElementById('spins-count');
+            const timerElement = document.getElementById('timer');
+            const getMoreSpinsButton = document.getElementById('get-more-spins');
+            
+            let spinning = false;
+            let spinsCount = 1;
+            
+            // Define the mystical content for each wheel segment
+            const wheelContent = [
+                {
+                    title: "EXPECT A BREAKTHROUGH",
+                    content: "A powerful energy shift is headed your way. Prepare for unexpected opportunities and a sudden clearing of obstacles that have been blocking your path. Trust in the universe's timing."
+                },
+                {
+                    title: "HEART'S DESIRE",
+                    content: "The universe has heard your deepest wishes. What you've been yearning for is aligning with your path. Focus your intentions and open yourself to receiving what you truly deserve."
+                },
+                {
+                    title: "CLEARED KARMA",
+                    content: "A significant karmic cycle has completed. Old patterns that no longer serve you are dissolving, creating space for new growth. You've done the work, and cosmic balance is being restored."
+                },
+                {
+                    title: "NEW BEGINNINGS",
+                    content: "Like the phoenix rising from ashes, you stand at the threshold of renewal. This is the perfect time to set intentions, plant seeds for future growth, and embrace change with an open heart."
+                },
+                {
+                    title: "NEW BEGINNINGS",
+                    content: "The cosmic energies are aligned to support fresh starts. Release attachment to past outcomes and step boldly onto your new path. The universe supports your courage to begin again."
+                },
+                {
+                    title: "DIVINE OPPORTUNITY",
+                    content: "Pay close attention to synchronicities appearing in your life. What seems like coincidence is actually divine guidance. An unexpected opportunity will present itself soon—be ready to recognize and seize it."
+                },
+                {
+                    title: "GO FOR IT",
+                    content: "The spiritual realm is encouraging you to take that leap of faith. The hesitation you feel is only fear—beyond it lies everything you've been working toward. Trust yourself and move forward with confidence."
+                },
+                {
+                    title: "DIVINE OPPORTUNITY",
+                    content: "The universe is opening doors specifically for you. An opportunity aligned with your soul's purpose is manifesting. Stay alert and receptive to unusual offers or connections that feel resonant with your truth."
+                }
+            ];
+            
+            // Start timer for next free spin
+            function startTimer() {
+                // Set timer for 24 hours
+                let totalSeconds = 24 * 60 * 60;
+                
+                // For demo purposes, we'll use a shorter timer (5 minutes)
+                totalSeconds = 5 * 60;
+                
+                const timerInterval = setInterval(function() {
+                    totalSeconds--;
+                    
+                    const hours = Math.floor(totalSeconds / 3600);
+                    const minutes = Math.floor((totalSeconds % 3600) / 60);
+                    const seconds = totalSeconds % 60;
+                    
+                    timerElement.textContent = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+                    
+                    if (totalSeconds <= 0) {
+                        clearInterval(timerInterval);
+                        spinsCount = 1; // Reset to 1 free spin
+                        spinsCountElement.textContent = spinsCount;
+                        startTimer(); // Restart timer
+                    }
+                }, 1000);
+            }
+            
+            // Start the timer when the page loads
+            startTimer();
+            
+            // Function to spin the wheel
+            function spinWheel() {
+                if (spinning || spinsCount <= 0) return;
+                
+                spinning = true;
+                spinsCount--;
+                spinsCountElement.textContent = spinsCount;
+                
+                // Show "Get More Spins" button if no spins left
+                if (spinsCount <= 0) {
+                    getMoreSpinsButton.style.display = 'block';
+                }
+                
+                // Light the candle
+                candleContainer.querySelector('.candle').classList.add('candle-lit');
+                
+                // Random rotation between 2 and 10 full rotations plus a random slice
+                const totalSlices = 8;
+                const sliceDegrees = 360 / totalSlices;
+                const randomSlice = Math.floor(Math.random() * totalSlices);
+                const extraDegrees = randomSlice * sliceDegrees;
+                const totalRotation = (2 + Math.floor(Math.random() * 8)) * 360 + extraDegrees;
+                
+                // Apply rotation to wheel
+                wheel.style.transition = 'transform 3s cubic-bezier(0.17, 0.67, 0.83, 0.67)';
+                wheel.style.transform = `rotate(${totalRotation}deg)`;
+                
+                // Display result after spinning
+                setTimeout(function() {
+                    // Calculate which slice landed on the pointer
+                    // Since wheel rotates clockwise, we need to calculate in reverse
+                    const normalizedRotation = totalRotation % 360;
+                    const resultIndex = (totalSlices - Math.floor(normalizedRotation / sliceDegrees)) % totalSlices;
+                    
+                    // Display result
+                    resultHeader.textContent = wheelContent[resultIndex].title;
+                    resultContent.textContent = wheelContent[resultIndex].content;
+                    resultContainer.style.display = 'block';
+                    
+                    // Reset candle
+                    setTimeout(function() {
+                        candleContainer.querySelector('.candle').classList.remove('candle-lit');
+                        spinning = false;
+                    }, 1000);
+                    
+                }, 3000);
+            }
+            
+            // Event listener for candle click
+            candleContainer.addEventListener('click', function() {
+                if (spinsCount > 0) {
+                    spinWheel();
+                }
+            });
+            
+            // Event listener for "Get More Spins" button
+            getMoreSpinsButton.addEventListener('click', function() {
+                // Here you would implement actual payment processing
+                // For demo purposes, we'll just add the spins
+                spinsCount += 3;
+                spinsCountElement.textContent = spinsCount;
+                getMoreSpinsButton.style.display = 'none';
+                
+                // Show mock payment confirmation
+                alert('Payment successful! 3 spins added.');
+            });
+        });
+    </script>
+    <audio id="spin-audio" src="sounds/spin.mp3></audio>"
+    <audio id="reward-audio" src="sounds/reward.mp3></audio>"
+    <script src="scripts/utils.js"
+    <script src="scripts/audio.js"
+    <script src="scripts/wheel.js"
+    <script src="scripts/app.js"
+</body>
+</html>
